@@ -97,3 +97,75 @@ To compare EPA regulations between 2020 and today:
 4. Clear date (for latest), click Sync again
 5. Click on EPA in the table to see the trend chart
 
+---
+
+## 2024-02-13: Sortable & Filterable Metrics Table
+
+### Goal
+Improve data exploration by adding sorting and filtering to the metrics table.
+
+### Implementation
+
+**Changes to `src/components/charts.tsx`:**
+- Added state for `sortKey` (default: word_count) and `sortDir` (default: desc)
+- Added `filter` state for text filtering
+- Added `SortHeader` component with click-to-sort and direction indicators
+- Table columns: Agency, CFR Date, Words, Sections, Avg Sentence, Words/Section, Checksum
+- Filter searches both agency name and slug
+- Memoized filtering and sorting for performance
+
+### Result
+- Click any column header to sort (ascending/descending)
+- Type in filter box to search agencies by name
+- Shows "X of Y agencies" count at bottom
+
+---
+
+## 2024-02-13: Large Title Handling Fix
+
+### Problem
+Title 40 (EPA) and Title 26 (IRS) exceeded JavaScript's string size limit, causing `RangeError: Invalid string length`.
+
+### Solution
+
+**Changes to `src/lib/ecfr.ts`:**
+```typescript
+const MAX_TITLE_SIZE = 500 * 1024 * 1024; // 500MB limit
+
+// Stream download with size checking
+const reader = res.body?.getReader();
+let totalSize = 0;
+while (true) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  totalSize += value.length;
+  if (totalSize > MAX_TITLE_SIZE) {
+    reader.cancel();
+    throw new Error(`Title too large`);
+  }
+  chunks.push(value);
+}
+```
+
+### Result
+- Large titles are gracefully skipped with a warning
+- Sync continues for remaining agencies
+- User sees warning message: "Title X too large (>500MB), skipping"
+
+---
+
+## 2024-02-13: Documentation
+
+### Added
+- Comprehensive README.md with:
+  - Features list
+  - Quick Start instructions
+  - Usage guide with step-by-step flow
+  - Architecture diagram
+  - Data Sources table
+  - Database schema
+  - Full API Reference
+  - Tech Stack
+  - Known Limitations
+  - Line count breakdown by file
+

@@ -40,6 +40,9 @@ function flattenAgencies(agencies: AgencyRaw[]): Agency[] {
   return result;
 }
 
+// Max size ~500MB to avoid JS string limits (Title 40 EPA is ~200MB)
+const MAX_TITLE_SIZE = 500 * 1024 * 1024;
+
 export async function fetchTitleXml(titleNum: number, date?: string): Promise<string> {
   let url: string;
 
@@ -56,7 +59,34 @@ export async function fetchTitleXml(titleNum: number, date?: string): Promise<st
     if (res.status === 404) return "";
     throw new Error(`Failed to fetch title ${titleNum}: ${res.status}`);
   }
-  return res.text();
+
+  // Check content-length to avoid downloading huge files
+  const contentLength = res.headers.get("content-length");
+  if (contentLength && parseInt(contentLength) > MAX_TITLE_SIZE) {
+    throw new Error(`Title ${titleNum} too large (${Math.round(parseInt(contentLength) / 1024 / 1024)}MB)`);
+  }
+
+  // Stream and check size as we go for servers that don't send content-length
+  const reader = res.body?.getReader();
+  if (!reader) return "";
+
+  const chunks: Uint8Array[] = [];
+  let totalSize = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    totalSize += value.length;
+    if (totalSize > MAX_TITLE_SIZE) {
+      reader.cancel();
+      throw new Error(`Title ${titleNum} too large (>${Math.round(MAX_TITLE_SIZE / 1024 / 1024)}MB)`);
+    }
+    chunks.push(value);
+  }
+
+  const decoder = new TextDecoder();
+  return chunks.map(chunk => decoder.decode(chunk, { stream: true })).join("") + decoder.decode();
 }
 
 export interface TitleInfo {
