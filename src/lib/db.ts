@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
 import path from "path";
+import { mkdirSync } from "fs";
 
 const DB_PATH = path.join(process.cwd(), "data", "ecfr.db");
 
@@ -7,6 +8,8 @@ let db: Database.Database | null = null;
 
 export function getDb(): Database.Database {
   if (!db) {
+    const dbDir = path.dirname(DB_PATH);
+    mkdirSync(dbDir, { recursive: true });
     db = new Database(DB_PATH);
     db.pragma("journal_mode = WAL");
     initSchema();

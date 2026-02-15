@@ -39,7 +39,7 @@ export function WordCountChart({ data }: { data: AgencyMetric[] }) {
         <BarChart data={chartData} layout="vertical" margin={{ left: 120 }}>
           <XAxis type="number" tickFormatter={(v) => (v / 1000).toFixed(0) + "k"} />
           <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 11 }} />
-          <Tooltip formatter={(v: number) => v.toLocaleString() + " words"} />
+          <Tooltip formatter={(v: number | undefined) => v?.toLocaleString() + " words"} />
           <Bar dataKey="words" fill="#3b82f6" />
         </BarChart>
       </ResponsiveContainer>
