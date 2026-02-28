@@ -16,7 +16,7 @@
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.24",
     "better-sqlite3": "^12.6.2",
-    "fast-xml-parser": "^5.3.5",
+    "fast-xml-parser": "^5.3.8",
     "next": "^16.1.6",
     "postcss": "^8.5.6",
     "react": "^19.2.4",
